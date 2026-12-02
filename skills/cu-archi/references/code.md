@@ -192,7 +192,7 @@ Le plugin les impose lui-même (`hooks/hooks.json`), sans réglage dans le proje
 
 - **À la livraison seulement** : au push de `claude/scrum-N`, vérifications complètes dans le dossier où la branche est extraite (`check`, ou `lint` et `check:architecture` si le projet n'a pas `check`, puis `format:check`, `test`, `build`, celles que le projet définit). `check` est un raccourci qui regroupe `lint` et `check:architecture` ; l'IA peut l'ajouter au projet. Un échec, un dépassement du budget de 9 minutes ou des modifications non commitées bloquent le push. Si le lint est absent, le push est bloqué jusqu'à sa mise en place.
 
-Avant le commit unique sur `claude/scrum-N`, l'IA lance elle-même ces vérifications et les corrige : le hook reste un garde-fou. Elle lance aussi `build-storybook` si des stories ont changé ; le hook ne le lance pas.
+Avant le commit unique sur `claude/scrum-N`, l'IA lance elle-même ces vérifications et les corrige : le hook reste un garde-fou. Elle lance aussi `build-storybook` si des stories ou des components ont changé ; le hook ne le lance pas.
 
 Pendant le travail (commits des skills Matt Pocock), aucune vérification n'est imposée par le plugin.
 

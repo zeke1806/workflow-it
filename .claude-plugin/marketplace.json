@@ -9,7 +9,7 @@
     {
       "name": "workflow-it-plugin",
       "source": "./",
-      "description": "CU Workflow (specs SCRUM-N locales, livraison en un commit) et CU Archi (architecture et code), avec vérifications automatiques.",
+      "description": "CU Workflow (specs SCRUM-N locales, livraison en un commit), CU Archi (architecture et code) et CU Carte (vue du système en surface), avec vérifications automatiques.",
       "category": "development"
     }
   ]

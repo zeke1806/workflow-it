@@ -1,6 +1,7 @@
 // Vérification imposée par le plugin à la livraison finale seulement :
 // le `git push` d'une branche `claude/scrum-*`. Les commits du travail
 // (worktrees, intégration, TDD des skills Matt Pocock) ne sont jamais poussés, donc pas contrôlés.
+// Une suppression de branche n'est pas une livraison.
 // Les vérifications tournent dans le dossier où la branche poussée est extraite.
 // Sortie code 2 + stderr : le message revient à l'IA et le push est bloqué.
 import { spawnSync } from "node:child_process";

@@ -45,7 +45,7 @@ Le code touché suit la norme, sans arrêt ni accord préalable. En fin de tâch
 
 ## Workflow
 
-1. Lister les modules touchés, leur rôle et leurs interactions.
+1. Lister les modules touchés, leur rôle et leurs interactions, à partir de la carte de la spec si elle existe ([CU Carte](../cu-carte/SKILL.md)).
 2. Écrire ou ajuster les contrats (`*-types.ts`) et les erreurs.
 3. Implémenter les services ; encapsuler chaque librairie externe dans un adapter.
 4. Front : services-front, components sans état, containers, pages ([front](references/front.md)), stories d'états et démos par scénario ([Storybook](references/storybook.md)), tests UI ([tests](references/tests.md#tests-ui)).

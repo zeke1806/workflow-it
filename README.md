@@ -1,6 +1,6 @@
 # Workflow it
 
-Plugin Claude Code qui encadre le développement IT assisté par l'IA : un workflow par spec `scrum-N` (skill `cu-workflow`), une architecture de code (skill `cu-archi`) et des vérifications automatiques (hooks).
+Plugin Claude Code qui encadre le développement IT assisté par l'IA : un workflow par spec `scrum-N` (skill `cu-workflow`), une architecture de code (skill `cu-archi`), une vue du système en surface pour en discuter (skill `cu-carte`) et des vérifications automatiques (hooks).
 
 Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 
@@ -14,8 +14,12 @@ Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 | Storybook | [storybook.md](skills/cu-archi/references/storybook.md) |
 | Tests | [tests.md](skills/cu-archi/references/tests.md) |
 | Workflow, méthodologie | [cu-workflow/SKILL.md](skills/cu-workflow/SKILL.md) |
-| Nommage `scrum-N`, fichiers de suivi, commits | [suivi-local.md](skills/cu-workflow/references/suivi-local.md) |
-| Livraison | [livraison.md](skills/cu-workflow/references/livraison.md) |
+| Carte du système : discussion, grill, revue | [cu-carte/SKILL.md](skills/cu-carte/SKILL.md) |
+| Grill modules | [grill-modules.md](skills/cu-workflow/references/grill-modules.md) |
+| Nommage `scrum-N`, fichiers de suivi, commits, archivage | [suivi-local.md](skills/cu-workflow/references/suivi-local.md) |
+| Livraison, push et intégration | [livraison.md](skills/cu-workflow/references/livraison.md) |
+| Contrôle visuel | [controle-visuel.md](skills/cu-workflow/references/controle-visuel.md) |
+| Rapport de livraison | [rapport.md](skills/cu-workflow/references/rapport.md) |
 | Correction avant merge | [correction.md](skills/cu-workflow/references/correction.md) |
 | Artefacts générés | [artefacts.md](skills/cu-workflow/references/artefacts.md) |
 
@@ -42,15 +46,17 @@ Ajouter au `CLAUDE.md` du projet :
 Ce projet utilise le plugin `workflow-it-plugin` : suivre CU Workflow (specs `SCRUM-N`) et CU Archi (architecture).
 ```
 
-La livraison part de la branche courante au lancement de la réalisation (`develop`, `claude/scrum-Y`…) et la PR y revient. Le cadrage n'a pas besoin d'être commité : non commité, il entre dans le commit de livraison. L'historique reste linéaire (rebase ou fast-forward, jamais de commit de merge).
+La livraison part de la branche courante au lancement de la réalisation (`develop`, `claude/scrum-Y`…) et s'arrête au commit sur `claude/scrum-N` ; l'agent propose ensuite de pousser et d'ouvrir une PR vers la branche de départ, d'intégrer, ou de ne rien pousser. Le cadrage n'a pas besoin d'être commité : non commité, il entre dans le commit de livraison. L'historique reste linéaire (rebase ou fast-forward, jamais de commit de merge).
 
 Sans cette mention, les hooks restent inactifs. Avec elle :
 
 - au démarrage, le plugin signale ce qui manque au projet (lint, Prettier, scripts, contrôle d'architecture) ;
+- quand un skill Matt Pocock du workflow est lancé directement (`/implement-spec`…), le plugin rappelle à l'IA de charger `cu-workflow` ;
 - au push de livraison de `claude/scrum-N` seulement, vérifications complètes, bloquantes. Les commits du travail (skills Matt Pocock) ne sont pas contrôlés.
 
 ## Contenu
 
-- `skills/cu-workflow` : réalisation d'une spec `SCRUM-N`, livrée en un seul commit.
+- `skills/cu-workflow` : réalisation d'une spec `SCRUM-N`, livrée en un seul commit avec un rapport.
+- `skills/cu-carte` : vue du système en surface (pages, components, modules, interfaces publiques, liens).
 - `skills/cu-archi` : architecture et code, avec un projet d'exemple (`assets/reference-project`).
-- `hooks/` : vérifications automatiques.
+- `hooks/` : vérifications automatiques et rappel de `cu-workflow`.
