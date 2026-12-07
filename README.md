@@ -18,6 +18,7 @@ Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 | Grill modules | [grill-modules.md](skills/cu-workflow/references/grill-modules.md) |
 | Nommage `scrum-N`, fichiers de suivi, commits, archivage | [suivi-local.md](skills/cu-workflow/references/suivi-local.md) |
 | Livraison, push et intégration | [livraison.md](skills/cu-workflow/references/livraison.md) |
+| Déploiement : ordre des branches, recette, production, tag de sprint | [deploiement.md](skills/cu-workflow/references/deploiement.md) |
 | Contrôle visuel | [controle-visuel.md](skills/cu-workflow/references/controle-visuel.md) |
 | Rapport de livraison | [rapport.md](skills/cu-workflow/references/rapport.md) |
 | Correction avant merge | [correction.md](skills/cu-workflow/references/correction.md) |
@@ -46,13 +47,14 @@ Ajouter au `CLAUDE.md` du projet :
 Ce projet utilise le plugin `workflow-it-plugin` : suivre CU Workflow (specs `SCRUM-N`) et CU Archi (architecture).
 ```
 
-La livraison part de la branche courante au lancement de la réalisation (`develop`, `claude/scrum-Y`…) et s'arrête au commit sur `claude/scrum-N` ; l'agent propose ensuite de pousser et d'ouvrir une PR vers la branche de départ, d'intégrer, ou de ne rien pousser. Le cadrage n'a pas besoin d'être commité : non commité, il entre dans le commit de livraison. L'historique reste linéaire (rebase ou fast-forward, jamais de commit de merge).
+La livraison part de la branche courante au lancement de la réalisation (`develop`, `claude/scrum-Y`…) et s'arrête au commit sur `claude/scrum-N` ; l'agent propose ensuite de pousser et d'ouvrir une PR vers la branche de départ, d'intégrer, ou de ne rien pousser. Le cadrage n'a pas besoin d'être commité : non commité, il entre dans le commit de livraison. L'historique reste linéaire sur toutes les branches : rebase puis fast-forward, jamais de commit de merge ; les PR se mergent en rebase seul. Les promotions suivent l'ordre `develop` → `staging` → `main` (`develop` → `main` sans `staging`).
 
 Sans cette mention, les hooks restent inactifs. Avec elle :
 
 - au démarrage, le plugin signale ce qui manque au projet (lint, Prettier, scripts, contrôle d'architecture) ;
 - quand un skill Matt Pocock du workflow est lancé directement (`/implement-spec`…), le plugin rappelle à l'IA de charger `cu-workflow` ;
-- au push de livraison de `claude/scrum-N` seulement, vérifications complètes, bloquantes. Les commits du travail (skills Matt Pocock) ne sont pas contrôlés.
+- au push de livraison de `claude/scrum-N` seulement, vérifications complètes, bloquantes. Les commits du travail (skills Matt Pocock) ne sont pas contrôlés ;
+- à chaque commande Git ou `gh`, garde d'historique linéaire, bloquante : `git merge` ou `git pull` non linéaire, `gh pr merge --merge` ou `--squash`, `git push` d'un commit de merge.
 
 ## Contenu
 

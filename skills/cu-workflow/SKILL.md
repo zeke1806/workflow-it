@@ -40,7 +40,15 @@ Ce skill et ses références sont la source de vérité du workflow. Un écart o
 
 ## Historique linéaire
 
-L'historique des branches durables (branche de départ, `develop`, `main`…) et du livrable reste linéaire : jamais de commit de merge. Intégrer par rebase ou fast-forward (`git rebase`, `git merge --ff-only`, `git merge --squash`), y compris d'une branche durable vers une autre (`develop` vers `main`). Une PR se fusionne en rebase ou fast-forward.
+Règle absolue, sur toutes les branches, poussées ou non : jamais de commit de merge. Chaque intégration se fait par rebase puis fast-forward.
+
+- Intégrer : `git rebase` puis `git merge --ff-only`. `git merge --squash` reste admis pour ramener une branche de travail dans le livrable. Interdits : `git merge` sans `--ff-only` ni `--squash`, `git pull` sans `--rebase` ni `--ff-only`.
+- PR : toujours `gh pr merge --rebase`, jamais `--merge` ni `--squash`. Le dépôt GitHub se règle en rebase seul (merge commit et squash désactivés, branche supprimée au merge). PR empilées : rebaser chaque branche sur la cible (`git rebase --onto <cible> <ancien parent>`), la repointer (`gh pr edit --base <cible>`), puis la merger, dans l'ordre de la pile.
+- Branche durable en retard ou divergente : rebaser ce qui doit y entrer, jamais la merger. Si un fast-forward est impossible entre deux branches durables, s'arrêter et le dire.
+- L'existant n'est pas réécrit : un commit de merge déjà poussé reste.
+- Le hook du plugin bloque un `git merge` ou `git pull` non linéaire, un `gh pr merge --merge` ou `--squash`, et tout `git push` qui contient un commit de merge absent du dépôt distant.
+
+Les promotions entre branches durables (recette, production) suivent le [déploiement](references/deploiement.md).
 
 ## References
 
@@ -49,5 +57,6 @@ L'historique des branches durables (branche de départ, `develop`, `main`…) et
 - [Contrôle visuel](references/controle-visuel.md) : regarder le rendu dans Storybook et le comparer au design.
 - [Rapport](references/rapport.md) : gabarit du rapport de livraison.
 - [Correction avant merge](references/correction.md) : spec de correction ou correction directe, commit et squash.
+- [Déploiement](references/deploiement.md) : ordre des branches, mise en recette et en production en fast-forward, tag de sprint.
 - [Artefacts](references/artefacts.md) : exclusions Git avant génération d'interface.
 - [Grill modules](references/grill-modules.md) : suite facultative du grill, centrée interfaces publiques et liens des modules.

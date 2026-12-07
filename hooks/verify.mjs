@@ -1,4 +1,5 @@
-// Vérification imposée par le plugin à la livraison finale seulement :
+// Garde d'historique linéaire sur toute commande Git ou `gh` (voir linear.mjs), puis
+// vérification imposée par le plugin à la livraison finale seulement :
 // le `git push` d'une branche `claude/scrum-*`. Les commits du travail
 // (worktrees, intégration, TDD des skills Matt Pocock) ne sont jamais poussés, donc pas contrôlés.
 // Une suppression de branche n'est pas une livraison.
@@ -7,6 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { linearViolation } from "./linear.mjs";
 import { adoptsPlugin, checkoutOf, deliveryPushes, deliverySteps, isClean, projectRoot, readInput, readPackage } from "./project.mjs";
 
 const input = readInput();
@@ -14,7 +16,11 @@ const root = projectRoot(input);
 
 if (!adoptsPlugin(root)) process.exit(0);
 
-const pushes = deliveryPushes(input.tool_input?.command ?? "", input.cwd || root);
+const command = input.tool_input?.command ?? "";
+const linearError = linearViolation(command, input.cwd || root);
+if (linearError) block(linearError);
+
+const pushes = deliveryPushes(command, input.cwd || root);
 if (pushes.length === 0) process.exit(0);
 
 const refused = pushes.find((push) => push.error);

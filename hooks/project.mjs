@@ -50,26 +50,38 @@ const REWRITE_ERROR =
 
 const REDIRECTION = /(?:&>>?|(?:(?<=\s)\d+)?(?:>>?|<))\s*(?:&\d|[^\s|;&]+)/g;
 
-export const deliveryPushes = (command, cwd) => {
+// Commandes simples d'une commande Bash, chacune avec son dossier (`cd` suivis, redirections ôtées).
+export const commandParts = (command, cwd) => {
   let dir = cwd;
-  let rewritten = false;
   return command
     .replace(REDIRECTION, "")
     .split(/&&|\|\|?|;|\n/)
     .map((part) => part.trim())
     .flatMap((part) => {
-      rewritten = rewritten || GIT_REWRITE.test(part);
       const cd = part.match(/^cd\s+(.+)$/);
       if (cd) {
         dir = resolve(dir, unquote(cd[1]));
         return [];
       }
-      const push = part.match(GIT_PUSH);
-      if (!push || /\s--dry-run\b/.test(part)) return [];
-      const gitDir = push[1].match(/-C\s+("[^"]*"|'[^']*'|\S+)/);
-      const pushed = pushedBranches(gitDir ? resolve(dir, unquote(gitDir[1])) : dir, push[2] ?? "");
-      return rewritten && pushed.length > 0 ? [{ error: REWRITE_ERROR }] : pushed;
+      return part ? [{ part, dir }] : [];
     });
+};
+
+// Dossier visé par les options globales de Git (`-C dossier`), sinon `dir`.
+export const gitDirOf = (globalOptions, dir) => {
+  const gitDir = globalOptions.match(/-C\s+("[^"]*"|'[^']*'|\S+)/);
+  return gitDir ? resolve(dir, unquote(gitDir[1])) : dir;
+};
+
+export const deliveryPushes = (command, cwd) => {
+  let rewritten = false;
+  return commandParts(command, cwd).flatMap(({ part, dir }) => {
+    rewritten = rewritten || GIT_REWRITE.test(part);
+    const push = part.match(GIT_PUSH);
+    if (!push || /\s--dry-run\b/.test(part)) return [];
+    const pushed = pushedBranches(gitDirOf(push[1], dir), push[2] ?? "");
+    return rewritten && pushed.length > 0 ? [{ error: REWRITE_ERROR }] : pushed;
+  });
 };
 
 const pushedBranches = (dir, args) => {
@@ -90,7 +102,7 @@ const pushedBranches = (dir, args) => {
 
 const shortName = (ref) => ref.replace(/^(refs\/)?heads\//, "");
 
-const currentBranch = (dir) => git(dir, ["branch", "--show-current"]).trim();
+export const currentBranch = (dir) => git(dir, ["branch", "--show-current"]).trim();
 
 // Dossier où la branche est extraite (dépôt principal ou worktree), sinon "".
 export const checkoutOf = (root, branch) =>
@@ -101,6 +113,6 @@ export const checkoutOf = (root, branch) =>
 
 export const isClean = (dir) => git(dir, ["status", "--porcelain"]).trim() === "";
 
-const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" }).stdout ?? "";
+export const git = (dir, args) => spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" }).stdout ?? "";
 
-const unquote = (text) => text.trim().replace(/^(["'])(.*)\1$/, "$2");
+export const unquote = (text) => text.trim().replace(/^(["'])(.*)\1$/, "$2");
