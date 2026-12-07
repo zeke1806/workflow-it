@@ -14,10 +14,12 @@ Le dossier n'est jamais commité. Le vérifier avec `git check-ignore` ; s'il n'
 Aller droit au but : quelques lignes par cas, aucun paragraphe d'explication.
 
 1. **En-tête** : ticket (lien), PR ou branche et commit testés, date, données employées (`.env`, seeds, fournies, mockées).
-2. **À corriger** : en haut, la liste de tous les KO, revue de code et tests réunis, chacun en une ligne avec un lien vers sa section. Sans KO, « Rien à corriger ».
+2. **À corriger** : en haut, la liste de tous les KO, revue de code, architecture et tests réunis, chacun en une ligne avec un lien vers sa section. Sans KO, « Rien à corriger ».
 3. **Revue de code** : un `###` par finding, KO d'abord. Niveau (Important, Mineur, Existant, À arbitrer), `fichier:ligne`, défaut, scénario d'échec, confirmation (reproduit, sur lecture du code). Un finding écarté reste, marqué « Écarté » avec la raison.
-4. **Tests** : un `###` par identifiant du ticket, titré par l'identifiant et le libellé du ticket (`### TA01 : connexion avec un mot de passe erroné`), dans l'ordre du ticket, KO d'abord.
-5. **Écarts visuels** : un `###` par écran, avec les écarts mesurés et le tableau « Application actuelle » | « Maquette / design system ».
+4. **Architecture et qualité** : d'abord la vérification du projet, une ligne par commande (OK, ou KO avec l'erreur). Puis un `###` par écart à CU Archi ou aux règles du plugin, KO d'abord : règle enfreinte avec son lien (`cu-archi/references/services.md#adapters`), `fichier:ligne`, ce qui est fait, ce qui est attendu. Sans écart, « Conforme à CU Archi ».
+5. **Tests** : un `###` par identifiant du ticket, titré par l'identifiant et le libellé du ticket (`### TA01 : connexion avec un mot de passe erroné`), dans l'ordre du ticket, KO d'abord.
+6. **Écarts visuels** : un `###` par écran, avec les écarts mesurés et le tableau « Application actuelle » | « Maquette / design system ».
+7. **Hors de ce ticket** : écarts vus dans le code non touché et constats hors périmètre.
 
 ## Cas de test
 

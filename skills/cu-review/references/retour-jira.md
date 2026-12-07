@@ -9,10 +9,11 @@ Seulement sur demande de l'utilisateur, à partir du [rapport](rapport.md). Le r
 
 ## Contenu
 
-1. Une phrase d'introduction : branche et commit testés, méthode (revue de code, tests réels par API, navigateur ou device, données employées), cadre rouge sur les captures, niveaux employés.
+1. Une phrase d'introduction : branche et commit testés, méthode (revue de code, contrôle CU Archi, tests réels par API, navigateur ou device, données employées), cadre rouge sur les captures, niveaux employés.
 2. Une section par ticket qui a des retours, titre `h2` numéroté « N. Titre court » (omis dans un commentaire sur le ticket revu) :
    - une carte (`inlineCard`) vers le ticket ;
    - **Revue de code (PR #X)** en gras, puis une liste `Niveau : fichier:ligne, défaut et scénario`. Niveaux : Important (reproduit, ou sur lecture du code), Mineur, Existant (antérieur au ticket), À arbitrer. Sans finding à corriger, pas de rubrique ;
+   - **Architecture et qualité** en gras s'il y a un écart : vérification du projet en échec, puis `Règle (référence CU Archi) : fichier:ligne, fait, attendu` ;
    - **Tests** en gras, seulement s'il y a un KO : `Identifiant : KO, …` (identifiant du ticket, RA, RG, TA…), `Remarque : …`, `À vérifier en staging : …` ;
    - la capture d'un KO fonctionnel, seule, après la liste ;
    - **Écarts visuels** en gras s'il y en a : liste des écarts mesurés, puis un tableau à deux colonnes « Application actuelle » | « Design system / maquette », une ligne d'images. Sans image côté maquette, une phrase dans la colonne de droite.

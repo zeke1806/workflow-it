@@ -20,7 +20,7 @@ Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 | Livraison, push et intégration | [livraison.md](skills/cu-workflow/references/livraison.md) |
 | Déploiement : ordre des branches, recette, production, tag de sprint | [deploiement.md](skills/cu-workflow/references/deploiement.md) |
 | Contrôle visuel | [controle-visuel.md](skills/cu-workflow/references/controle-visuel.md) |
-| Review d'un ticket : code-review, tests réels par critère, captures, rapport | [cu-review/SKILL.md](skills/cu-review/SKILL.md) |
+| Review d'un ticket : code-review, contrôle CU Archi, tests réels par critère, captures, rapport | [cu-review/SKILL.md](skills/cu-review/SKILL.md) |
 | Rapport de review | [rapport.md](skills/cu-review/references/rapport.md) |
 | Format du retour Jira | [retour-jira.md](skills/cu-review/references/retour-jira.md) |
 | Rapport de livraison | [rapport.md](skills/cu-workflow/references/rapport.md) |
