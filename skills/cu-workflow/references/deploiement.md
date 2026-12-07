@@ -16,7 +16,7 @@ Lire les branches du dépôt (`git branch -a`) avant toute promotion ; ne pas su
 
 ## Avant la mise en recette
 
-Le lot intégré sur `develop` est revu et testé avec [CU Recette](../../cu-recette/SKILL.md) quand l'utilisateur le demande ; ses retours partent dans un ticket Jira et se corrigent par CU Workflow avant la promotion.
+Les tickets intégrés sur `develop` sont revus et testés avec [CU Review](../../cu-review/SKILL.md) quand l'utilisateur le demande ; leurs retours se corrigent par CU Workflow avant la promotion.
 
 ## Promouvoir
 
