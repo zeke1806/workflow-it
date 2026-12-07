@@ -1,6 +1,6 @@
 # Workflow it
 
-Plugin Claude Code qui encadre le développement IT assisté par l'IA : un workflow par spec `scrum-N` (skill `cu-workflow`), une architecture de code (skill `cu-archi`), une vue du système en surface pour en discuter (skill `cu-carte`) et des vérifications automatiques (hooks).
+Plugin Claude Code qui encadre le développement IT assisté par l'IA : un workflow par spec `scrum-N` (skill `cu-workflow`), une architecture de code (skill `cu-archi`), une vue du système en surface pour en discuter (skill `cu-carte`), la revue et la recette d'un lot intégré (skill `cu-recette`) et des vérifications automatiques (hooks).
 
 Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 
@@ -20,6 +20,8 @@ Les skills sont la source de vérité des règles que l'IA suit. Pour les lire :
 | Livraison, push et intégration | [livraison.md](skills/cu-workflow/references/livraison.md) |
 | Déploiement : ordre des branches, recette, production, tag de sprint | [deploiement.md](skills/cu-workflow/references/deploiement.md) |
 | Contrôle visuel | [controle-visuel.md](skills/cu-workflow/references/controle-visuel.md) |
+| Revue et recette d'un lot : code-review, tests navigateur, captures, ticket Jira | [cu-recette/SKILL.md](skills/cu-recette/SKILL.md) |
+| Format du retour Jira | [retour-jira.md](skills/cu-recette/references/retour-jira.md) |
 | Rapport de livraison | [rapport.md](skills/cu-workflow/references/rapport.md) |
 | Correction avant merge | [correction.md](skills/cu-workflow/references/correction.md) |
 | Artefacts générés | [artefacts.md](skills/cu-workflow/references/artefacts.md) |
@@ -60,5 +62,6 @@ Sans cette mention, les hooks restent inactifs. Avec elle :
 
 - `skills/cu-workflow` : réalisation d'une spec `SCRUM-N`, livrée en un seul commit avec un rapport.
 - `skills/cu-carte` : vue du système en surface (pages, components, modules, interfaces publiques, liens).
+- `skills/cu-recette` : revue et recette d'un lot de tickets intégrés, retours dans un ticket Jira.
 - `skills/cu-archi` : architecture et code, avec un projet d'exemple (`assets/reference-project`).
 - `hooks/` : vérifications automatiques et rappel de `cu-workflow`.

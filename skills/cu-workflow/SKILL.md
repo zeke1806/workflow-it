@@ -22,6 +22,7 @@ Ce skill et ses références sont la source de vérité du workflow. Un écart o
 | CU Workflow | Nommage `scrum-N`, numérotation, branche, contrôle visuel, rapport, livraison Git, archivage |
 | Plugins Matt Pocock | Grill, spec, tickets, implémentation, TDD, revue |
 | CU Carte | Vue du système en surface, pour discuter, griller et revoir |
+| CU Recette | Revue et recette d'un lot intégré, avant la mise en recette |
 | CU Archi | Architecture, code, technologies de base, vérification automatique, organisation des tests |
 | Documents du projet | Technologies, contraintes, adaptations locales |
 
@@ -58,5 +59,6 @@ Les promotions entre branches durables (recette, production) suivent le [déploi
 - [Rapport](references/rapport.md) : gabarit du rapport de livraison.
 - [Correction avant merge](references/correction.md) : spec de correction ou correction directe, commit et squash.
 - [Déploiement](references/deploiement.md) : ordre des branches, mise en recette et en production en fast-forward, tag de sprint.
+- [CU Recette](../cu-recette/SKILL.md) : revue de code et tests navigateur d'un lot intégré, retours dans un ticket Jira.
 - [Artefacts](references/artefacts.md) : exclusions Git avant génération d'interface.
 - [Grill modules](references/grill-modules.md) : suite facultative du grill, centrée interfaces publiques et liens des modules.

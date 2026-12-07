@@ -14,6 +14,10 @@ Avec `staging` : `develop` → `staging` (mise en recette), puis `staging` → `
 
 Lire les branches du dépôt (`git branch -a`) avant toute promotion ; ne pas supposer `staging`.
 
+## Avant la mise en recette
+
+Le lot intégré sur `develop` est revu et testé avec [CU Recette](../../cu-recette/SKILL.md) quand l'utilisateur le demande ; ses retours partent dans un ticket Jira et se corrigent par CU Workflow avant la promotion.
+
 ## Promouvoir
 
 Pour amener la branche source dans la branche cible (`develop` → `staging`, `staging` → `main`, ou `develop` → `main`) :
