@@ -22,7 +22,7 @@ Après l'intégration des tickets sur la branche d'intégration, avant la mise e
 5. **Tests** : un ticket à la fois, dans une session neuve (déconnexion ou onglet neuf). Vraies interactions : clic, saisie, clavier, navigation, retour arrière, erreurs, petit écran si la spec le prévoit. Les refus d'accès se vérifient aussi côté API (`fetch` depuis la page : 403, 404). Un cas impossible à produire par l'interface se provoque en base, puis la base est remise. Verdict OK ou KO par critère ; un KO est reproduit deux fois avant d'être rapporté.
 6. **Design** : comparer chaque écran testé à sa maquette (ligne `Design:` de la spec, canvas ou artifact du projet) et au design system ; sans maquette, à l'existant. Mesurer les écarts (`getComputedStyle`, `getBoundingClientRect`) plutôt que les estimer.
 7. **Captures** : seulement pour un KO ou un écart visuel. Encadrer la zone fautive en rouge par un `outline` CSS injecté (`3px solid #e00`) avant la capture. Capturer la maquette au même cadrage et à la même échelle. Fichiers dans le scratchpad : `<ticket>-<écran>-app.png`, `<ticket>-<écran>-maquette.png`.
-8. **Retour** : un ticket Jira, selon [retour Jira](references/retour-jira.md).
+8. **Retour** : un ticket Jira qui ne contient que les retours à corriger, selon [retour Jira](references/retour-jira.md) ; le compte rendu complet, OK compris, va à l'utilisateur.
 9. **Fin** : arrêter la stack, remettre la base touchée, fermer les onglets ouverts.
 
 ## Pièges
