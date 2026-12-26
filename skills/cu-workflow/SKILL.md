@@ -1,64 +1,83 @@
 ---
 name: cu-workflow
-description: Realiser une spec locale SCRUM-N et ses tickets, cadres et fournis par l'utilisateur, ou ses corrections avant merge, et la livrer sur une branche en un seul commit, avec un rapport. Utiliser sur demande de CU Workflow ou dans un projet qui adopte ce mode de travail, y compris quand un skill Matt Pocock (grill-with-docs, to-spec, to-tickets, implement-spec) est lance directement ; s'appuie sur les plugins Matt Pocock.
+description: Règles de livraison d'une demande, en surcouche des skills Matt Pocock - numéro (ticket Jira ou horodatage), branche de départ, une branche au trigramme du collaborateur, un seul commit, une PR, historique sans commit de merge, ordre des branches jusqu'à la production. Utiliser avant le grill d'une fonctionnalité à coder (grill-with-docs), avant d'écrire une spec (to-spec), pour réaliser une spec ou un ticket (implement-spec, implement), pour livrer ou corriger une demande, ouvrir sa PR, ou mettre en recette ou en production. Ne pas utiliser pour une tâche hors code (document, slides, recherche, question générale, gestion Jira).
 ---
 
 # CU Workflow
 
-## Triggering
+Le travail se fait avec les skills Matt Pocock (grill, spec, tickets, implémentation, revue). Ce skill n'ajoute que le contrat commun : le livrable. Là où les deux diffèrent sur la livraison, il l'emporte.
 
-Appliquer pour une demande de réalisation dans un projet qui adopte CU Workflow, ou sur demande explicite. Pour une simple question, répondre sans branche ni spec.
+`.scratch/` (specs, tickets, notes) est local à chacun, organisé librement, ignoré par Git et jamais commité. Il est donc absent des worktrees : donner son chemin absolu aux sous-agents.
 
-Une demande = un `SCRUM-N` = un cadrage (fait par l'utilisateur) + une réalisation, puis autant de corrections que l'utilisateur en cadre ou en demande avant le merge.
+## Vocabulaire
 
-Un ticket Jira métier, destiné à des humains, n'est pas un `SCRUM-N` : si l'utilisateur demande de le publier sur Jira, c'est permis ([suivi](references/suivi-local.md)).
+- **Branche principale** : `develop`, `staging` ou `main`.
+- **Branche de travail** : la branche qui traite un sujet, `<trigramme>/<numéro>`. C'est elle qui est livrée.
+- **Branche de départ** : celle d'où part la branche de travail, et la cible de sa PR.
+- **Branche temporaire** : branche locale créée pour cette demande par les skills Matt Pocock (sous-agents), supprimée à la livraison.
 
-## Scope
+## Branche de départ
 
-Ce skill et ses références sont la source de vérité du workflow. Un écart ou une lacune se signale à l'utilisateur.
+À faire en premier, avant le grill et la spec : regarder la branche courante (`git status`, `git branch -vv`, ses commits par rapport à `develop`), en déduire d'où part le travail et l'annoncer en une ligne. Demander seulement s'il y a ambiguïté, et si l'utilisateur ne l'a pas déjà dit.
 
-| Source | Responsabilité |
+| Branche courante | Départ du travail |
 | --- | --- |
-| CU Workflow | Nommage `scrum-N`, numérotation, branche, contrôle visuel, rapport, livraison Git, archivage |
-| Plugins Matt Pocock | Grill, spec, tickets, implémentation, TDD, revue |
-| CU Carte | Vue du système en surface, pour discuter, griller et revoir |
-| CU Review | Review d'un ticket : revue de code, tests réels, rapport |
-| CU Archi | Architecture, code, technologies de base, vérification automatique, organisation des tests |
-| Documents du projet | Technologies, contraintes, adaptations locales |
+| `develop` | `develop`, sans demander. |
+| Branche de travail créée par l'utilisateur pour ce sujet (sans commit propre, ou à son numéro) | Travailler sur cette branche et garder son nom : c'est le livrable. Son numéro donne celui de la demande. |
+| Branche de travail d'un autre sujet | Ambigu : demander s'il faut partir de cette branche ou de `develop`. |
+| `staging`, `main` ou `master` alors que `develop` existe | Ne pas partir de là : le dire, et demander en proposant `develop`. |
+| Autre cas, ou projet sans `develop` | Demander, en proposant la branche de développement du projet. |
 
-## Workflow
+Se placer ensuite sur la bonne branche, à jour, avant le grill : la spec se base sur le bon code, et la branche de travail part du bon commit. S'il y a des modifications non commitées, demander quoi en faire avant de changer de branche.
 
-1. **Prérequis** : les plugins Matt Pocock sont déclarés en `dependencies` dans `.claude-plugin/plugin.json`. Lancer `claude plugin list --json`. Les plugins Matt Pocock (id contenant `mattpocock`) doivent être présents avec `enabled: true`. Sinon, s'arrêter, nommer le plugin manquant et donner `claude plugin marketplace add` puis `claude plugin install` ; ne rien installer soi-même. Si une dépendance manque, le plugin ne se charge pas et ses hooks ne protègent rien. Le projet peut demander `setup-matt-pocock-skills` s'il n'a pas encore été fait.
-2. **Cadrage (utilisateur)** : l'utilisateur fait le grill, `to-spec` et `to-tickets`, fournit spec et tickets dans `.scratch/scrum-N/` ([suivi](references/suivi-local.md)), sur la branche courante, sans commit : le cadrage est fait dès que ses fichiers sont écrits. L'agent ne cadre pas : il mène le grill avec l'utilisateur mais ne rédige pas le cadrage à sa place. Une seule spec couvre tout le périmètre (données, modules, pages, components), sans notes ni journal à côté. Dans un projet CU Archi, sauf grill purement métier, l'agent montre au début du grill la [carte](../cu-carte/SKILL.md#grill) actuelle de ce qui est touché. À la fin du grill de Matt Pocock, il propose, sans l'imposer, de continuer par un [grill modules](references/grill-modules.md) ; les questions en continuent la numérotation et les décisions, carte cible comprise, entrent dans la spec via `to-spec`. Le nombre de questions n'est jamais fixé par le plugin.
-3. **Réalisation** : sur demande d'implémenter `SCRUM-N` :
-   - partir de `HEAD` : noter la branche courante (branche de départ) et lire `.scratch/scrum-N/` ; tout changement non commité au lancement (suivi ou non, hors fichiers ignorés : `.scratch/scrum-N/`, glossaire, ADR, intégrations visuelles…) fait partie du cadrage ; le commiter d'abord en entier sur une branche de travail, pour que les worktrees le voient (commit technique, disparu au squash final), et en lister les chemins : aucun ne reste de côté, tous entrent dans le livrable ;
-   - lancer `implement-spec` en une seule fois, sans grill, question de cadrage ni découpage : le cadrage est fait ; le suivre tel quel, sans en déroger. Pendant le travail, suivre strictement les skills Matt Pocock : branches, worktrees, commits intermédiaires et revue sont les leurs, rien n'est imposé en plus (le contrôle visuel et le rapport viennent après, à la livraison) ;
-   - `cu-archi` pour le code (voir [artefacts](references/artefacts.md)) ;
-   - si la spec ou les tickets manquent, s'arrêter et renvoyer au cadrage ;
-   - si spec ou tickets sont contradictoires ou impossibles, ou si les vérifications du projet échouent sans issue, s'arrêter et le dire, sans livrer.
-4. **Livraison (à la fin seulement)** : le travail Matt Pocock terminé, livrer une seule branche `claude/scrum-N` portant un seul commit `SCRUM-N : titre` (`SCRUM-N (PROJ-123) : titre` si un ticket Jira est associé à la spec, voir [suivi](references/suivi-local.md#commits)), après [contrôle visuel](references/controle-visuel.md) si l'interface change, avec son [rapport](references/rapport.md), et nettoyer worktrees et branches du travail, selon [livraison](references/livraison.md). S'arrêter au commit, puis proposer à l'utilisateur de pousser et ouvrir une PR vers la branche de départ, d'intégrer, ou de ne rien pousser.
-5. **Correction avant merge** : sur demande de corriger `SCRUM-N`, appliquer [correction](references/correction.md) : l'utilisateur a commité sur `claude/scrum-N` une ou plusieurs specs de correction, ou demande une petite correction directe ; l'implémenter puis livrer à nouveau en un seul commit.
+La PR vise la branche de départ ; pour une branche déjà créée par l'utilisateur, c'est celle dont elle est issue, `develop` en général. Si c'est une autre branche de travail, une fois celle-ci mergée, rebaser sur sa cible (`git rebase --onto <cible> <ancien commit de départ>`) et y repointer la PR.
 
-## Historique linéaire
+## Numéro
 
-Règle absolue, sur toutes les branches, poussées ou non : jamais de commit de merge. Chaque intégration se fait par rebase puis fast-forward.
+Avant d'écrire la spec, ou au plus tard avant de coder, demander une seule fois : « Y a-t-il un ticket Jira, et quel est son numéro ? Sinon, j'utilise un horodatage avec un titre court. » Ne pas demander si l'utilisateur l'a déjà dit ou si la branche de travail le porte ; ne jamais deviner un numéro. Le noter dans la spec.
 
-- Intégrer : `git rebase` puis `git merge --ff-only`. `git merge --squash` reste admis pour ramener une branche de travail dans le livrable. Interdits : `git merge` sans `--ff-only` ni `--squash`, `git pull` sans `--rebase` ni `--ff-only`.
-- PR : toujours `gh pr merge --rebase`, jamais `--merge` ni `--squash`. Le dépôt GitHub se règle en rebase seul (merge commit et squash désactivés, branche supprimée au merge). PR empilées : rebaser chaque branche sur la cible (`git rebase --onto <cible> <ancien parent>`), la repointer (`gh pr edit --base <cible>`), puis la merger, dans l'ordre de la pile.
-- Branche durable en retard ou divergente : rebaser ce qui doit y entrer, jamais la merger. Si un fast-forward est impossible entre deux branches durables, s'arrêter et le dire.
-- L'existant n'est pas réécrit : un commit de merge déjà poussé reste.
-- Le hook du plugin bloque un `git merge` ou `git pull` non linéaire, un `gh pr merge --merge` ou `--squash`, et tout `git push` qui contient un commit de merge absent du dépôt distant.
+| Cas | Numéro | Branche | Commit et titre de PR |
+| --- | --- | --- | --- |
+| Ticket Jira | `SCRUM-73` | `<trigramme>/SCRUM-73` | `SCRUM-73 : titre` |
+| Sans ticket | `2612261103` (`date +%y%m%d%H%M`) | `<trigramme>/2612261103-export-agenda` | `2612261103 : titre` |
 
-Les promotions entre branches durables (recette, production) suivent le [déploiement](references/deploiement.md).
+- **Titre** : celui de la spec, sinon celui de la demande.
+- **Titre court** : 2 à 4 mots en kebab-case, sans accent, proposés par l'agent. Il s'ajoute aussi après un ticket dont la branche existe déjà pour une autre demande (`<trigramme>/SCRUM-73-export-agenda`).
+- **Trigramme** : trois lettres propres à chaque collaborateur, ses initiales en général, pour savoir qui a fait la réalisation. Aucune valeur par défaut. Le lire avec `git config workflow.trigramme` ; s'il est vide, le demander, puis le retenir sur son poste avec `git config --global workflow.trigramme <trigramme>`. Ne jamais le deviner.
 
-## References
+## Réalisation
 
-- [Suivi des demandes](references/suivi-local.md) : numérotation, fichiers locaux, archivage.
-- [Livraison](references/livraison.md) : vérifications, commit unique, nettoyage, suites proposées.
-- [Contrôle visuel](references/controle-visuel.md) : regarder le rendu dans Storybook et le comparer au design.
-- [Rapport](references/rapport.md) : gabarit du rapport de livraison.
-- [Correction avant merge](references/correction.md) : spec de correction ou correction directe, commit et squash.
-- [Déploiement](references/deploiement.md) : ordre des branches, mise en recette et en production en fast-forward, tag de sprint.
-- [CU Review](../cu-review/SKILL.md) : revue de code et tests réels d'un ticket, rapport local, retours Jira sur demande.
-- [Artefacts](references/artefacts.md) : exclusions Git avant génération d'interface.
-- [Grill modules](references/grill-modules.md) : suite facultative du grill, centrée interfaces publiques et liens des modules.
+Avant d'écrire du code, `/implement` et `/implement-spec` compris :
+
+1. **Se placer sur la branche de travail**. Chercher d'abord si elle existe, en local ou sur le dépôt distant (`git fetch`, puis `git branch -a --list '*<numéro>*'`) :
+   - elle existe pour cette demande : se placer dessus (`git switch <branche>`) et continuer, sans la recréer ni la réinitialiser ;
+   - elle n'existe pas : créer `<trigramme>/<numéro>` depuis la [branche de départ](#branche-de-départ).
+
+   Ne jamais commiter sur une branche principale.
+2. **Y commiter la documentation** écrite pendant le grill (glossaire, ADR, règles métier) : les worktrees la voient, et elle fait partie du livrable. La spec la cite aussi, parmi ce qui est à livrer.
+
+Avec `implement-spec`, la branche de travail sert de branche d'intégration : n'en créer aucune autre. Les commits et les merges y sont libres, la livraison les réunit.
+
+Aucune PR brouillon : la seule PR est celle de la livraison. La revue (`code-review`) se fait en local, par rapport à la branche de départ mise à jour.
+
+## Livraison
+
+Une demande = une branche, un seul commit, une PR.
+
+1. **Un seul commit à préparer** : sur la branche de travail, réunir tous les commits de la demande avec `git reset --soft $(git merge-base HEAD <branche de départ>)`.
+2. **Contrôle** : lancer la [vérification du projet](../cu-archi/references/code.md#commande-de-vérification) et corriger jusqu'à ce qu'elle passe ; ne jamais pousser en échec. Si l'interface change, regarder aussi le rendu dans le [catalogue](../cu-archi/references/front.md#catalogue) et le comparer au design.
+3. **Commit** : un seul, `<numéro> : titre`, avec le code, les tests et la documentation (glossaire, ADR). Ni `.scratch/`, ni capture, ni sortie de build.
+4. **PR** : pousser (`git push --force-with-lease` si la branche de travail était déjà poussée, sur elle seule) et ouvrir la PR vers la branche de départ, sans attendre de demande. Description courte : ce qui change, comment le vérifier, ce que l'agent n'a pas pu contrôler.
+5. **Nettoyage** : supprimer seulement les worktrees et les branches temporaires créés pour cette demande. Ceux d'un autre travail, ou dont l'origine est incertaine, restent en place.
+
+L'utilisateur seul décide du merge.
+
+**Correction avant merge** : sur la même branche, `git commit --amend`, puis `git push --force-with-lease` sur cette seule branche. La PR garde un seul commit. Après le merge, une correction est une nouvelle demande.
+
+## Branches
+
+`develop` (développement) → `staging` (recette) → `main` (production). Un projet peut ne pas avoir toutes ces branches : lire celles du dépôt et garder l'ordre, sans sauter une branche qui existe.
+
+- **Jamais de commit de merge** sur ces branches ni dans une PR : mettre à jour par `git rebase`, intégrer une PR de demande par `gh pr merge --rebase`. Les merges faits pendant la réalisation disparaissent dans le commit unique de la livraison.
+- **Mise en recette ou en production** : sur demande seulement, en fast-forward (`git merge --ff-only`, puis `git push`), sans jamais forcer. Jamais par `gh pr merge --rebase` : il réécrit les commits, et le fast-forward suivant devient impossible. Si le fast-forward est impossible, s'arrêter et le dire.
+- **Tag** : à la mise en recette, `sprint-N` annoté sur la tête de la branche, `N` donné par l'utilisateur.

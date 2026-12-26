@@ -1,48 +1,34 @@
 # Front
 
+Ces règles valent pour toute interface (web, mobile, bureau). Component (unité visuelle), props (données et callbacks qu'il reçoit) et page (écran atteint par une route) se traduisent dans les termes du framework : [profils](../SKILL.md#profils).
+
 ## Services front
 
-Mêmes règles que les [services](services.md) : modules types + implémentation, adapters, DI singleton. En monolithe, dossier `services-front/` ; en app séparée, `services/` de l'app front.
+Mêmes règles que les [services](services.md) : modules contrat + implémentation, adapters, DI singleton. En monolithe, dossier `services-front/` ; en app séparée, `services/` de l'app front.
 
 - Un service front porte la **logique d'affichage** : état d'écran, chargements, erreurs, transitions, intentions de navigation.
 - Il est **stateless** : il lit et modifie un état stocké par le framework, via l'interface publique de câblage à sa réactivité, qui lui fournit l'état, sa lecture et sa mise à jour.
-- Ce câblage est un adapter (`services/adapters/state-connector/`) : contrat neutre (`state-connector-types.ts`) + implémentation du framework (`react-state-connector-service.ts`). Le service ne connaît ni React ni le routeur.
-- Forme de référence :
-
-```ts
-// services/adapters/state-connector/state-connector-types.ts
-export interface StateConnector<State, Bindings = undefined> {
-  readonly getState: () => State;
-  readonly setState: (update: (state: State) => State) => void;
-  readonly bindings: Bindings; // contexte d'écran, intentions de navigation
-  readonly isActive: () => boolean; // faux après démontage : plus aucune écriture
-}
-
-export interface ConnectedService<State, Actions, Bindings = undefined> {
-  readonly createInitialState: (bindings: Bindings) => State;
-  readonly connect: (connector: StateConnector<State, Bindings>) => Actions;
-}
-
-// page :
-// const { state, actions } = useConnectedService(todoService, bindings);
-// useServiceLifecycle(actions.load, actions.cancelLoad);
-```
-- `createInitialState` et `connect` restent purs : aucune requête ni navigation pendant le rendu.
-- Les comportements passent par l'état (ouvrir, confirmer, annuler, charger) plutôt que par des commandes impératives dans la page. Seule exception admise dans un component : synchroniser une API native impérative (dialog, focus) avec une prop d'état, par un `useEffect` sans état propre (ex. `useNativeDialog` de `Modal`). Elle n'entre pas dans l'adapter `state-connector`, et ne couvre ni `useState`, ni requête, ni décision : tout autre besoin passe par un service.
+- Ce câblage est un adapter (`services/adapters/state-connector/`) : contrat neutre + implémentation du framework. Il fournit aussi les **bindings** (contexte d'écran, intentions de navigation) et dit si l'écran est encore monté : après démontage, plus aucune écriture. Le service ne connaît ni le framework ni le routeur.
+- Créer l'état initial et connecter le service restent purs : aucune requête ni navigation pendant le rendu.
+- Les comportements passent par l'état (ouvrir, confirmer, annuler, charger) plutôt que par des commandes impératives dans la page. Seule exception admise dans un component : synchroniser une API impérative de la plateforme (dialog, focus) avec une prop d'état. Elle n'entre pas dans l'adapter `state-connector`, et ne couvre ni état d'écran, ni requête, ni décision : tout autre besoin passe par un service.
 
 ## Components et pages
 
-```
-components/
-  common/      # primitives sans sens produit : inputs, boutons, cartes, layout, espacements
-  todo/        # vues d'un domaine, leurs containers, stories et fixtures de stories
-    todo-list-page.tsx            # vue
-    todo-list-page-container.tsx  # container : vue + service front
-  mockup/      # maquettes de conception par domaine (jamais importées hors de mockup/)
-routes/        # pages : bindings du framework + container
-```
+- **components** (vues) : purement visuels, pilotés par props et callbacks. Aucun état d'écran : il vit dans un champ d'état d'un service front, qui peut regrouper les états visuels d'un écran, et le component reçoit par exemple `open` et `onToggle` en props. Pas de requête, pas de logique de service. La dérivation au rendu depuis les props est autorisée. Seule exception : la synchronisation d'une API de la plateforme (voir [Services front](#services-front)). Chaque component a ses [stories](#catalogue).
+- **containers** (pattern Container/Presentational) : à côté de sa vue, un container câble la vue au service front via l'adapter et traduit état et actions en props de la vue. Il reçoit en props le service (son contrat) et les bindings ; il n'importe ni la DI ni le routeur. Aucun état propre, aucune requête, aucune décision. Toute vue pilotée par un service front a son container : il est réutilisable par plusieurs routes et rendu tel quel par les [tests UI](tests.md#tests-ui).
+- **routes (pages)** : la page est la route. Elle valide ses paramètres (URL comprise), reçoit uniquement le service utile depuis la DI, construit les bindings du framework (navigation, paramètres de route) et rend le container. Aucune décision de transition. Le container est la seule couche entre route et vue ; la route ne câble pas elle-même vue et service.
+- Organisation par domaine métier, comme les services : `components/<domaine>/`. `components/common/` seulement pour les éléments vraiment génériques, sans sens produit (inputs, boutons, cartes, layout, espacements).
 
-- **components** (vues) : purement visuels, pilotés par props et callbacks. Aucun état (`useState`, `useReducer`), même purement visuel (accordéon, onglet) : il vit dans un champ d'état d'un service front, qui peut regrouper les états visuels d'un écran, et le component reçoit par exemple `open` et `onToggle` en props. Pas de requête, pas de logique de service. La dérivation au rendu depuis les props est autorisée. Seule exception : la synchronisation d'une API native (voir [Services front](#services-front)). Chaque component a ses stories, dans son dossier (voir [Storybook](storybook.md)).
-- **containers** (pattern Container/Presentational) : `<vue>-container.tsx`, à côté de sa vue. Il câble la vue au service front via l'adapter (`useConnectedService`, `useServiceLifecycle`) et traduit état et actions en props de la vue. Il reçoit en props le service (son contrat) et les bindings ; il n'importe ni la DI ni le routeur. Aucun état propre (`useState`, `useReducer`), aucune requête, aucune décision. Toute vue pilotée par un service front a son container : il est réutilisable par plusieurs routes et rendu tel quel par les [démos](storybook.md#démo) et les [tests UI](tests.md#tests-ui). « container » est réservé à ce rôle : un component de mise en page se nomme autrement (`layout`, `shell`…).
-- **routes (pages)** : la page est la route. Elle valide les paramètres d'URL, reçoit uniquement le service utile depuis la DI, construit les bindings du framework (navigation, paramètres de route) et rend le container. Aucune décision de transition. Le container est la seule couche entre route et vue ; la route ne câble pas elle-même vue et service, et n'exporte aucun component.
-- Organisation par domaine métier, comme les services. `components/common/` seulement pour les éléments vraiment génériques.
+## Catalogue
+
+Une **story** montre un component dans un état donné, hors de l'application. Les stories sont réunies dans l'outil de catalogue du projet, en trois groupes :
+
+- **Mockup** : maquettes faites en phase de conception, avant de toucher aux pages (propositions de design, directions visuelles). Elles vivent dans `components/mockup/<domaine>/`, avec des vues stateless et des données fictives. Rien en dehors de `mockup/` ne l'importe, l'application jamais. `mockup` est un nom réservé : aucun domaine ne le porte.
+- **Common** : les éléments réutilisables de `components/common/`.
+- **Business** : les affichages des fonctionnalités utilisateur, dans `components/<domaine>/`.
+
+Dès qu'une proposition est intégrée à l'application, ses vues et leurs stories rejoignent `components/` (donc Common ou Business) et le dossier `mockup/` correspondant est supprimé.
+
+- Une story par état utile (vide, chargement, erreur, contenu long) : déterministe, sans séquence d'interactions, jamais importée par l'application.
+- Un état d'affichage a une seule source, la story : les [tests UI](tests.md#tests-ui) la rejouent.
+- Un parcours (enchaînement d'écrans et d'interactions) ne se décrit pas en stories statiques étape par étape : il se rejoue sur un container, dans les [tests UI](tests.md#tests-ui).

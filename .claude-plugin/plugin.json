@@ -1,8 +1,8 @@
 {
   "name": "workflow-it-plugin",
   "displayName": "Workflow IT",
-  "version": "0.2.19",
-  "description": "CU Workflow (specs SCRUM-N locales, livraison en un commit), CU Archi (architecture et code), CU Carte (vue du système en surface) et CU Review (review d'un ticket : revue de code, contrôle CU Archi, tests réels, rapport) pour Claude Code.",
+  "version": "0.3.0",
+  "description": "CU Workflow (livraison : une branche, un commit, une PR), CU Archi (architecture, code et schémas) et CU Review (review d'un ticket : revue de code, contrôle CU Archi, tests réels, rapport) pour Claude Code.",
   "author": {
     "name": "Joel Olivier Sidy"
   },
